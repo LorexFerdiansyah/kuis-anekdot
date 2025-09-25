@@ -7,28 +7,9 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 <style>
-body {
-  margin:0;
-  min-height:100vh;
-  display:flex;
-  flex-direction:column;
-  font-family:'Poppins', sans-serif;
-  background: linear-gradient(-45deg, #667eea, #764ba2, #ff758c, #ff7eb3);
-  background-size: 400% 400%;
-  animation: gradientBG 15s ease infinite;
-}
-@keyframes gradientBG {
-  0%{background-position:0% 50%;}
-  50%{background-position:100% 50%;}
-  100%{background-position:0% 50%;}
-}
-main {
-  flex:1;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  padding:1rem;
-}
+body {margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:'Poppins', sans-serif;background: linear-gradient(-45deg, #667eea, #764ba2, #ff758c, #ff7eb3);background-size: 400% 400%;animation: gradientBG 15s ease infinite;}
+@keyframes gradientBG {0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+main {flex:1;display:flex;justify-content:center;align-items:center;padding:1rem;}
 .glass {backdrop-filter: blur(20px); background: rgba(255,255,255,0.2); border-radius:1.5rem; box-shadow:0 12px 40px rgba(0,0,0,0.2); padding:2rem; width:100%; max-width:600px; color:#1f2937; transition: all 0.5s ease;}
 .animate-in {animation: fadeIn 0.8s ease forwards;}
 @keyframes fadeIn {from {opacity:0; transform:translateY(20px);} to {opacity:1; transform:translateY(0);} }
@@ -42,26 +23,14 @@ main {
 .progress { height:100%; transition: width 0.3s ease;}
 .emoji-fly {position:absolute; font-size:2rem; animation: fly 1s ease-out forwards; pointer-events:none;}
 @keyframes fly {0% {transform:translateY(0) scale(1);} 100% {transform:translateY(-80px) scale(1.5); opacity:0;}}
-.popup {
-  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.7);
-  background: rgba(255,255,255,0.95); padding: 1.5rem; border-radius: 1rem; 
-  box-shadow: 0 20px 50px rgba(0,0,0,0.3); z-index: 1000;
-  opacity: 0; transition: all 0.4s ease;
-  max-width: 90%; width: 350px; text-align: center; font-weight: 600;
-}
+.popup {position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.7); background: rgba(255,255,255,0.95); padding: 1.5rem; border-radius: 1rem; box-shadow: 0 20px 50px rgba(0,0,0,0.3); z-index: 1000; opacity: 0; transition: all 0.4s ease; max-width: 90%; width: 350px; text-align: center; font-weight: 600;}
 .popup.show {opacity: 1; transform: translate(-50%, -50%) scale(1);}
 .popup.correct {border: 3px solid #16a34a; color:#16a34a;}
 .popup.wrong {border: 3px solid #dc2626; color:#dc2626;}
 .lb-card {background: rgba(255,255,255,0.15); backdrop-filter: blur(15px); border-radius: 1rem; margin: 0.5rem 0; padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center; color: white; font-weight: 500;}
 .lb-rank {font-size: 1.2rem; margin-right: 0.5rem;}
 .lb-msg {font-size: 0.85rem; font-style: italic; opacity: 0.85;}
-footer {
-  text-align:center;
-  padding:1rem;
-  color:#f9fafb;
-  background:rgba(0,0,0,0.25);
-  font-size:0.9rem;
-}
+footer {text-align:center; padding:1rem; color:#f9fafb; background:rgba(0,0,0,0.25); font-size:0.9rem;}
 </style>
 </head>
 <body>
@@ -70,83 +39,51 @@ footer {
   <div id="app" class="glass animate-in"></div>
 </main>
 
-<footer>
-  © 2025 Pulan | Kuis Teks Anekdot
-</footer>
+<footer>© 2025 Pulan | Kuis Teks Anekdot</footer>
 
-<audio id="bg-music" loop>
-  <source src="https://www.bensound.com/bensound-music/bensound-buddy.mp3" type="audio/mpeg">
-</audio>
+<audio id="bg-music" loop><source src="https://www.bensound.com/bensound-music/bensound-buddy.mp3" type="audio/mpeg"></audio>
 <audio id="correct-sound"><source src="https://www.soundjay.com/buttons/sounds/button-4.mp3" type="audio/mpeg"></audio>
 <audio id="wrong-sound"><source src="https://www.soundjay.com/buttons/sounds/button-10.mp3" type="audio/mpeg"></audio>
 <audio id="next-sound"><source src="https://www.soundjay.com/buttons/sounds/button-09.mp3" type="audio/mpeg"></audio>
 
 <script>
-const app=document.getElementById("app");
-const questions=[
-  {q:"Ciri utama teks anekdot adalah...",o:["Lucu dan menyindir","Serius dan ilmiah","Berbentuk pantun","Mengandung puisi"],a:0,msg:[
-    "✅ Tepat! Seperti pejabat salah ucap, bikin ketawa sekaligus mikir.",
-    "😅 Waduh, anekdot nggak sekaku laporan sidang skripsi.",
-    "🙃 Haha, kalau pantun sih cocoknya buat tembak gebetan.",
-    "😆 Salah, anekdot bukan kelas sastra puisi."
-  ]},
-  {q:"Struktur teks anekdot yang benar adalah...",o:["Orientasi - Krisis - Reaksi - Koda","Abstrak - Orientasi - Krisis - Reaksi - Koda","Judul - Isi - Penutup","Orientasi - Klimaks - Anti klimaks"],a:1,msg:[
-    "😅 Hampir! Abstrak sering bikin pembuka manis, kayak basa-basi dosen.",
-    "✅ Sip! Lengkap, kayak nasi padang: semua ada porsinya.",
-    "🙃 Itu mah kayak surat undangan rapat RT.",
-    "😆 Halah, sinetron kali itu klimaks-antiklimaks."
-  ]},
-  {q:"Fungsi sosial teks anekdot adalah...",o:["Menghibur dan mengkritik","Menjelaskan teori","Menyajikan data ilmiah","Mempromosikan produk"],a:0,msg:[
-    "✅ Betul! Lucunya ketawa, sindirannya nusuk. Kombinasi maut!",
-    "😅 Kalau teori, itu tugas makalah, bukan anekdot.",
-    "🙃 Data ilmiah? Waduh, ini kuis anekdot bukan sidang statistik.",
-    "😆 Kalau promosi, namanya iklan odol."
-  ]},
-  {q:"Kalimat sindiran disebut...",o:["Ironi","Elegi","Lirik","Epigraf"],a:0,msg:[
-    "✅ Tepat! Ironi tuh kayak bilang 'pintar banget' ke orang yang nyasar.",
-    "😅 Elegi itu puisi kesedihan, bukan sindiran.",
-    "🙃 Lirik? Waduh, malah jadi karaoke.",
-    "😆 Epigraf? Itu kutipan serius, anekdot mah nggak serius-serius amat."
-  ]},
-  {q:"Bagian orientasi berisi...",o:["Latar belakang cerita","Permasalahan inti","Penyelesaian masalah","Pesan moral"],a:0,msg:[
-    "✅ Yes! Orientasi ibarat pembukaan drama, sebelum yang kocak muncul.",
-    "😅 Itu mah krisis, bagian bikin heboh.",
-    "🙃 Penyelesaian nanti dulu, sabar bos!",
-    "😆 Pesan moral biasanya nongol belakangan kayak iklan rokok."
-  ]},
-  {q:"Krisis biasanya berupa...",o:["Masalah lucu/unik","Kesimpulan akhir","Data statistik","Pendahuluan"],a:0,msg:[
-    "✅ Pas banget! Krisis itu bagian bikin ngakak sambil geleng kepala.",
-    "😅 Kesimpulan? Itu di ujung, bukan tengah cerita.",
-    "🙃 Statistik? Waduh, anekdot jadi boring kayak excel.",
-    "😆 Pendahuluan? Itu mah skripsi, bukan anekdot."
-  ]},
-  {q:"Reaksi tokoh adalah...",o:["Tanggapan terhadap krisis","Latar belakang","Pesan moral","Judul"],a:0,msg:[
-    "✅ Tepat! Reaksi itu bumbu, kayak orang kaget pas listrik mati pas lagi mandi.",
-    "😅 Latar belakang itu bagian awal, bukan reaksi.",
-    "🙃 Pesan moral muncul belakangan, bukan di sini.",
-    "😆 Judul sih penting, tapi bukan reaksi."
-  ]},
-  {q:"Koda berisi...",o:["Kesimpulan/penutup","Krisis utama","Masalah baru","Ringkasan data"],a:0,msg:[
-    "✅ Mantap! Koda tuh kayak penutup stand-up komedian: punchline terakhir.",
-    "😅 Krisis itu udah lewat, jangan diulang-ulang.",
-    "🙃 Masalah baru? Wah, bisa jadi season 2 tuh.",
-    "😆 Ringkasan data? Yakin ini bukan rapat BPS?"
-  ]},
-  {q:"Gaya bahasa teks anekdot...",o:["Sindiran & hiperbola","Personifikasi","Metafora","Persuasif"],a:0,msg:[
-    "✅ Betul! Sindiran plus hiperbola, kayak bilang 'macetnya sampe dinosaurus pun nyerah'.",
-    "😅 Personifikasi cocoknya buat puisi, bukan anekdot.",
-    "🙃 Metafora terlalu puitis, anekdot mah lebih nyelekit.",
-    "😆 Persuasif? Itu mah brosur MLM."
-  ]},
-  {q:"Tujuan teks anekdot...",o:["Menghibur & kritik","Berita","Laporan","Doa"],a:0,msg:[
-    "✅ Tepat! Ketawa dapat, kritik nyantol. Kombo mantap!",
-    "😅 Berita? Jangan-jangan kayak infotainment gosip.",
-    "🙃 Laporan mah buat bos di kantor.",
-    "😆 Doa? Wah, bisa jadi panjang kayak kultum."
-  ]}
+// Utility shuffle
+function shuffleArray(arr) {for (let i = arr.length - 1; i > 0; i--) {const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]];} return arr;}
+
+// 20 Soal teks anekdot
+const rawQuestions = [
+{q:"Ciri utama teks anekdot adalah...",o:["Lucu dan menyindir","Serius dan ilmiah","Berbentuk pantun","Mengandung puisi"],a:0,msg:["✅ Tepat! Lucu tapi menyindir, bikin mikir sambil ketawa.","😅 Salah, anekdot nggak sekaku laporan ilmiah.","🙃 Pantun? Itu lain genre bro.","😆 Puisi mah bukan anekdot."]},
+{q:"Struktur teks anekdot yang benar adalah...",o:["Orientasi - Krisis - Reaksi - Koda","Abstrak - Orientasi - Krisis - Reaksi - Koda","Judul - Isi - Penutup","Orientasi - Klimaks - Anti klimaks"],a:1,msg:["😅 Hampir! Abstrak bikin pembuka manis.","✅ Betul! Lengkap dan runtut.","🙃 Itu mah surat undangan rapat.","😆 Klimaks-antiklimaks? Kayak sinetron."]},
+{q:"Fungsi sosial teks anekdot adalah...",o:["Menghibur dan mengkritik","Menjelaskan teori","Menyajikan data ilmiah","Mempromosikan produk"],a:0,msg:["✅ Betul! Humor + kritik jadi kombinasi maut.","😅 Teori mah buat makalah.","🙃 Data ilmiah? Waduh, bukan itu.","😆 Promosi? Itu iklan odol."]},
+{q:"Kalimat sindiran disebut...",o:["Ironi","Elegi","Lirik","Epigraf"],a:0,msg:["✅ Tepat! Ironi itu sindiran halus tapi menusuk.","😅 Elegi = puisi sedih, bukan sindiran.","🙃 Lirik? Waduh malah karaoke.","😆 Epigraf? Kutipan serius."]},
+{q:"Bagian orientasi berisi...",o:["Latar belakang cerita","Permasalahan inti","Penyelesaian masalah","Pesan moral"],a:0,msg:["✅ Yes! Pembuka cerita.","😅 Itu krisis, bukan orientasi.","🙃 Penyelesaian nanti dulu.","😆 Pesan moral muncul belakangan."]},
+{q:"Krisis biasanya berupa...",o:["Masalah lucu/unik","Kesimpulan akhir","Data statistik","Pendahuluan"],a:0,msg:["✅ Pas! Bagian bikin ngakak sambil geleng kepala.","😅 Kesimpulan? Itu di ujung.","🙃 Statistik? Bikin boring.","😆 Pendahuluan? Itu skripsi."]},
+{q:"Reaksi tokoh adalah...",o:["Tanggapan terhadap krisis","Latar belakang","Pesan moral","Judul"],a:0,msg:["✅ Tepat! Reaksi itu bumbu cerita.","😅 Latar belakang itu awal.","🙃 Pesan moral muncul belakangan.","😆 Judul penting, tapi bukan reaksi."]},
+{q:"Koda berisi...",o:["Kesimpulan/penutup","Krisis utama","Masalah baru","Ringkasan data"],a:0,msg:["✅ Mantap! Penutup punchline terakhir.","😅 Krisis itu udah lewat.","🙃 Masalah baru? Bisa jadi season 2.","😆 Ringkasan data? Rapat BPS itu."]},
+{q:"Gaya bahasa teks anekdot...",o:["Sindiran & hiperbola","Personifikasi","Metafora","Persuasif"],a:0,msg:["✅ Betul! Sindiran + hiperbola.","😅 Personifikasi cocok puisi.","🙃 Metafora terlalu puitis.","😆 Persuasif? Itu brosur MLM."]},
+{q:"Tujuan teks anekdot...",o:["Menghibur & kritik","Berita","Laporan","Doa"],a:0,msg:["✅ Tepat! Ketawa + kritik nyantol.","😅 Berita? Infotainment aja.","🙃 Laporan buat bos kantor.","😆 Doa? Kultum panjang."]},
+{q:"Ciri kalimat hiperbola dalam anekdot adalah...",o:["Berlebihan untuk efek lucu","Ringkas dan padat","Ilmiah dan faktual","Narasi formal"],a:0,msg:["✅ Benar! Biar ketawa sekaligus kaget.","😅 Ringkas padat? Kurang greget.","🙃 Ilmiah? Salah konteks.","😆 Narasi formal? Kayak skripsi."]},
+{q:"Abstrak pada teks anekdot berfungsi...",o:["Memberi gambaran cerita","Memberi pesan moral","Menjelaskan data","Judul cerita"],a:0,msg:["✅ Yes! Pembuka cerita lucu.","😅 Pesan moral mah belakangan.","🙃 Data ilmiah? Salah genre.","😆 Judul bukan abstrak."]},
+{q:"Teknik ironi biasanya digunakan untuk...",o:["Menyindir tapi halus","Menjelaskan teori","Mempersuasi","Menyusun data"],a:0,msg:["✅ Tepat! Sindiran halus tapi menusuk.","😅 Teori? Bukan itu.","🙃 Persuasi? Salah konteks.","😆 Data? Hanya bikin boring."]},
+{q:"Ciri tokoh dalam teks anekdot...",o:["Dibuat lucu dan berlebihan","Selalu serius","Ilmiah dan faktual","Romantis"],a:0,msg:["✅ Betul! Biar cerita greget.","😅 Serius? Nggak lucu.","🙃 Ilmiah? Salah genre.","😆 Romantis? Itu lain cerita."]},
+{q:"Pesan moral dalam teks anekdot...",o:["Tersirat di akhir cerita","Harus di awal","Selalu eksplisit","Tidak penting"],a:0,msg:["✅ Tepat! Biasanya tersirat.","😅 Di awal? Nggak dramatis.","🙃 Selalu eksplisit? Nggak kocak.","😆 Tidak penting? Tetap ada pesan."]},
+{q:"Kalimat ejekan dalam teks anekdot disebut...",o:["Sarkasme","Elegy","Prosa","Narasi"],a:0,msg:["✅ Tepat! Bikin ketawa sekaligus kesindir.","😅 Elegy? Puisi sedih.","🙃 Prosa? Umum banget.","😆 Narasi? Semua cerita narasi."]},
+{q:"Bagian reaksi tokoh biasanya muncul setelah...",o:["Krisis terjadi","Orientasi","Abstrak","Judul"],a:0,msg:["✅ Benar! Reaksi muncul saat krisis.","😅 Orientasi awal cerita.","🙃 Abstrak? Pembuka singkat.","😆 Judul? Hanya label."]},
+{q:"Teknik hiperbola bertujuan...",o:["Membuat kejadian terdengar ekstrem dan lucu","Menjelaskan fakta","Menyusun tabel","Persuasif"],a:0,msg:["✅ Tepat! Biarkan lucu dan greget.","😅 Fakta? Nggak relevan.","🙃 Tabel? Wah, laporan statistik.","😆 Persuasif? Iklan mungkin."]},
+{q:"Teks anekdot sering menyinggung...",o:["Kebiasaan buruk manusia","Data ilmiah","Analisis teori","Langkah prosedur"],a:0,msg:["✅ Betul! Sindiran halus tapi lucu.","😅 Data ilmiah? Salah konteks.","🙃 Analisis teori? Too serius.","😆 Langkah prosedur? Nggak lucu."]},
+{q:"Ending atau koda biasanya berisi...",o:["Punchline atau pesan tersirat","Masalah baru","Data statistik","Prosedur langkah"],a:0,msg:["✅ Yes! Punchline terakhir bikin ngakak.","😅 Masalah baru? Bisa jadi season 2.","🙃 Data statistik? Laporan BPS.","😆 Prosedur langkah? Salah konteks."]}
 ];
 
+// Acak jawaban tiap soal
+const questions = rawQuestions.map(q=>{
+  let arr = q.o.map((option, idx) => ({option, msg: q.msg[idx]}));
+  shuffleArray(arr);
+  let correctIndex = arr.findIndex(o => o.option === q.o[q.a]);
+  return {q: q.q, o: arr.map(x=>x.option), a: correctIndex, msg: arr.map(x=>x.msg)};
+});
+
 let current=0, score=0, timer, timeLeft=30, playerName="";
+let correctCount=0, wrongCount=0;
 
 function startScreen(){
   app.innerHTML=`
@@ -162,8 +99,10 @@ function startQuiz(){
   const nameInput=document.getElementById("name");
   if(!nameInput.value) return alert("Masukkan nama dulu!");
   playerName=nameInput.value;
+  correctCount=0; wrongCount=0; score=0;
+  current=0;
   document.getElementById("bg-music").play();
-  current=0; score=0; showQuestion();
+  showQuestion();
 }
 
 function showQuestion(){
@@ -196,9 +135,21 @@ function answer(i){
   clearInterval(timer);
   const q=questions[current];
   const buttons=q.o.map((_,idx)=>document.getElementById("btn"+idx));
+  
   if(i>=0){
-    if(i===q.a){score+=100+timeLeft*5; buttons[i].classList.add("correct"); document.getElementById("correct-sound").play(); showPopup(q.msg[i],true); confettiMini(true);}
-    else{buttons[i].classList.add("wrong"); document.getElementById("wrong-sound").play(); showPopup(q.msg[i],false); confettiMini(false);}
+    if(i===q.a){
+      let bonus = timeLeft>20?3:timeLeft>10?2:1;
+      score += 7+bonus;
+      buttons[i].classList.add("correct");
+      document.getElementById("correct-sound").play();
+      showPopup(q.msg[i],true);
+      confettiMini(true);
+    } else {
+      buttons[i].classList.add("wrong");
+      document.getElementById("wrong-sound").play();
+      showPopup(q.msg[i],false);
+      confettiMini(false);
+    }
   } else showPopup(`⏰ Waktu habis! Jawaban benar: ${q.o[q.a]}`,false);
 }
 
@@ -207,7 +158,7 @@ function showPopup(msg,correct=true){
   popup.className=`popup ${correct?"correct":"wrong"}`;
   popup.innerHTML=`${msg}`;
   document.body.appendChild(popup);
-  setTimeout(()=>popup.classList.add("show"),50);
+  setTimeout(()=>popup.classList.add("show"),500);
   setTimeout(()=>{popup.classList.remove("show"); setTimeout(()=>{popup.remove(); nextQuestion();},400);},2000);
 }
 
@@ -218,11 +169,11 @@ function nextQuestion(){
 
 function showResult(){
   let medal="", icon="";
-  if(score>=1000){ medal="Medali Emas"; icon="<div class='text-6xl animate-in'>🥇</div>"; confettiMini(true,true);}
-  else if(score>=700){ medal="Medali Perak"; icon="<div class='text-6xl animate-in'>🥈</div>";}
-  else if(score>=400){ medal="Medali Perunggu"; icon="<div class='text-6xl animate-in'>🥉</div>";}
+  if(score>=100){ medal="Medali Emas"; icon="<div class='text-6xl animate-in'>🥇</div>"; confettiMini(true,true);}
+  else if(score>=75){ medal="Medali Perak"; icon="<div class='text-6xl animate-in'>🥈</div>";}
+  else if(score>=50){ medal="Medali Perunggu"; icon="<div class='text-6xl animate-in'>🥉</div>";}
   else{ medal="Belum Dapat Medali"; icon="<div class='text-6xl animate-in'>💪</div>";}
-  
+
   let leaderboard=JSON.parse(localStorage.getItem("leaderboard")||"[]");
   leaderboard.push({name:playerName,score});
   leaderboard.sort((a,b)=>b.score-a.score);
@@ -278,6 +229,7 @@ function confettiMini(correct=true,final=false){
 }
 
 startScreen();
+
 </script>
 </body>
 </html>
